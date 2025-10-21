@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jeu XO</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: black;
+      color: white;
+    }
+
+    #X {
+      text-align: left;
+      color: blue;
+      margin-left: 300px;
+    }
+
+    #O {
+      text-align: right;
+      color: red;
+      margin-right: 300px;
+    }
+
+    #vs {
+      text-align: center;
+      color: cornsilk;
+    }
+
+    .jeu {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-gap: 5px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background-color: white;
+      color: black;
+      font-size: 2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    button {
+      background-color: white;
+      font-size: 1em;
+      color: rgb(12, 94, 101);
+      margin-top: 20px;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    #status {
+      font-size: 1.2em;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="h1">
+    <h1 id="X">X</h1>
+    <h2 id="vs">VS</h2>
+    <h1 id="O">O</h1>
+  </div>
+
+  <div class="jeu" id="jeu"></div>
+  <div id="status"></div>
+  <button onclick="resetGame()">🔄 Rejouer</button>
+
+  <script>
+    const jeu = document.getElementById("jeu");
+    const status = document.getElementById("status");
+
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let cells = Array(9).fill('');
+
+    const winPatterns = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+
+    function createBoard() {
+      jeu.innerHTML = '';
+      cells.forEach((cell, index) => {
+        const div = document.createElement('div');
+        div.classList.add('cell');
+        div.addEventListener('click', () => play(index));
+        div.textContent = cell;
+        jeu.appendChild(div);
+      });
+    }
+
+    function play(index) {
+      if (!gameActive || cells[index] !== '') return;
+      cells[index] = currentPlayer;
+      checkWinner();
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      createBoard();
+    }
+
+    function checkWinner() {
+      for (let pattern of winPatterns) {
+        const [a, b, c] = pattern;
+        if (cells[a] && cells[a] === cells[b] && cells[a] === cells[c]) {
+          status.textContent = `🎉 Joueur ${cells[a]} a gagné !`;
+          gameActive = false;
+          return;
+        }
+      }
+      if (!cells.includes('')) {
+        status.textContent = "😐 Match nul !";
+        gameActive = false;
+      }
+    }
+
+    function resetGame() {
+      cells = Array(9).fill('');
+      currentPlayer = 'X';
+      gameActive = true;
+      status.textContent = '';
+      createBoard();
+    }
+
+    createBoard();
+  </script>
+</body>
+</html>
